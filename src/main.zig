@@ -1,4 +1,9 @@
 const std = @import("std");
+const netdisco = @import("netdisco_zig");
+
+pub const version = netdisco.version;
+pub const default_web_port = netdisco.default_web_port;
+pub const default_config_file = netdisco.default_config_file;
 
 pub fn main() !void {
     std.debug.print("Netdisco {s} - Network Management Tool (Zig Edition)\n", .{version});
@@ -16,10 +21,6 @@ pub fn main() !void {
     std.debug.print("  --port <num>     Web server port (default: 5000)\n", .{});
     std.debug.print("  --debug          Enable debug logging\n", .{});
 }
-
-pub const version = "3.0.0";
-pub const default_web_port: u16 = 5000;
-pub const default_config_file = "config.yml";
 
 test "version is defined" {
     try std.testing.expect(version.len > 0);

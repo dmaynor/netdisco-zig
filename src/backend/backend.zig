@@ -79,6 +79,10 @@ pub const Backend = struct {
             return worker.nbtstat(device);
         } else if (std.mem.eql(u8, action, "expire")) {
             return worker.expire();
+        } else if (std.mem.eql(u8, action, "portcontrol")) {
+            return worker.portControl(device, null, "");
+        } else if (std.mem.eql(u8, action, "portvlan")) {
+            return worker.portControl(device, null, "vlan");
         }
         return "Unknown action";
     }

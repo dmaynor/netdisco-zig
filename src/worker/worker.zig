@@ -50,8 +50,9 @@ pub fn arpwalk() []const u8 {
 pub fn nbtstat(device: ?[]const u8) []const u8 {
     if (device) |d| {
         std.log.info("NBTstat for device: {s}", .{d});
+        return "NBTstat complete";
     }
-    return "NBTstat complete";
+    return "NBTstat requires a device IP";
 }
 
 /// Expire old database records.
@@ -65,9 +66,11 @@ pub fn portControl(device: ?[]const u8, port: ?[]const u8, action: []const u8) [
     if (device) |d| {
         if (port) |p| {
             std.log.info("Port control: {s} on {s}:{s}", .{ action, d, p });
+            return "Port control complete";
         }
+        return "Port control requires a port";
     }
-    return "Port control complete";
+    return "Port control requires a device IP";
 }
 
 /// Determine if a worker function requires a device IP.
@@ -159,9 +162,9 @@ test "nbtstat - with device" {
     try std.testing.expectEqualStrings("NBTstat complete", result);
 }
 
-test "nbtstat - without device still completes" {
+test "nbtstat - without device returns error" {
     const result = nbtstat(null);
-    try std.testing.expectEqualStrings("NBTstat complete", result);
+    try std.testing.expect(std.mem.indexOf(u8, result, "requires") != null);
 }
 
 // ==================== Expire Tests ====================
@@ -178,9 +181,14 @@ test "portControl - with device and port" {
     try std.testing.expectEqualStrings("Port control complete", result);
 }
 
-test "portControl - without device" {
+test "portControl - without device returns error" {
     const result = portControl(null, null, "up");
-    try std.testing.expectEqualStrings("Port control complete", result);
+    try std.testing.expect(std.mem.indexOf(u8, result, "requires") != null);
+}
+
+test "portControl - without port returns error" {
+    const result = portControl("10.0.0.1", null, "up");
+    try std.testing.expect(std.mem.indexOf(u8, result, "requires") != null);
 }
 
 test "portControl - all subactions" {

@@ -171,10 +171,11 @@ pub const SnmpClient = struct {
         var pos: usize = 0;
         for (oid_data, 0..) |component, i| {
             if (i > 0) {
+                if (pos >= buf.len) return error.NoSpaceLeft;
                 buf[pos] = '.';
                 pos += 1;
             }
-            const s = std.fmt.bufPrint(buf[pos..], "{d}", .{component}) catch return buf[0..pos];
+            const s = std.fmt.bufPrint(buf[pos..], "{d}", .{component}) catch return error.NoSpaceLeft;
             pos += s.len;
         }
         return buf[0..pos];

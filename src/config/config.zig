@@ -71,6 +71,12 @@ pub const NetdiscoConfig = struct {
     trust_remote_user: bool = false,
     api_token_lifetime: u64 = 3600,
 
+    // Tracks which fields were heap-allocated by loadConfig so deinit can free them.
+    _allocated_db_name: bool = false,
+    _allocated_db_host: bool = false,
+    _allocated_db_user: bool = false,
+    _allocated_db_pass: bool = false,
+
     /// Build a PostgreSQL connection string.
     pub fn connectionString(self: NetdiscoConfig, buf: []u8) ![]const u8 {
         return std.fmt.bufPrint(buf, "postgres://{s}:{s}@{s}:{d}/{s}", .{
@@ -81,27 +87,41 @@ pub const NetdiscoConfig = struct {
             self.db_name,
         });
     }
+
+    /// Free any heap-allocated fields that were set by loadConfig.
+    pub fn deinit(self: *NetdiscoConfig, allocator: std.mem.Allocator) void {
+        if (self._allocated_db_name) allocator.free(self.db_name);
+        if (self._allocated_db_host) allocator.free(self.db_host);
+        if (self._allocated_db_user) allocator.free(self.db_user);
+        if (self._allocated_db_pass) allocator.free(self.db_pass);
+        self.* = .{};
+    }
 };
 
 /// Load configuration, applying environment variable overrides.
+/// Caller must call deinit() on the returned config when done.
 pub fn loadConfig(allocator: std.mem.Allocator) !NetdiscoConfig {
     var config = NetdiscoConfig{};
 
     // Apply environment variable overrides
     if (std.process.getEnvVarOwned(allocator, "NETDISCO_DB_NAME")) |val| {
         config.db_name = val;
+        config._allocated_db_name = true;
     } else |_| {}
 
     if (std.process.getEnvVarOwned(allocator, "NETDISCO_DB_HOST")) |val| {
         config.db_host = val;
+        config._allocated_db_host = true;
     } else |_| {}
 
     if (std.process.getEnvVarOwned(allocator, "NETDISCO_DB_USER")) |val| {
         config.db_user = val;
+        config._allocated_db_user = true;
     } else |_| {}
 
     if (std.process.getEnvVarOwned(allocator, "NETDISCO_DB_PASS")) |val| {
         config.db_pass = val;
+        config._allocated_db_pass = true;
     } else |_| {}
 
     return config;

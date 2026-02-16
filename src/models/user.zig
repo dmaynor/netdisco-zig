@@ -3,7 +3,7 @@ const std = @import("std");
 
 pub const User = struct {
     username: []const u8,
-    password: ?[]const u8 = null,
+    password_hash: ?[]const u8 = null,
     creation: ?[]const u8 = null,
     last_on: ?[]const u8 = null,
     port_control: ?bool = null,
@@ -59,7 +59,7 @@ test "User.hasPortControl - null defaults to false" {
 
 test "User - default optional fields are null" {
     const user = User{ .username = "testuser" };
-    try std.testing.expect(user.password == null);
+    try std.testing.expect(user.password_hash == null);
     try std.testing.expect(user.creation == null);
     try std.testing.expect(user.last_on == null);
     try std.testing.expect(user.port_control == null);
@@ -72,7 +72,7 @@ test "User - default optional fields are null" {
 test "User - full construction" {
     const user = User{
         .username = "admin",
-        .password = "hashed_password",
+        .password_hash = "hashed_password",
         .creation = "2024-01-01",
         .last_on = "2024-06-15",
         .port_control = true,
@@ -82,7 +82,7 @@ test "User - full construction" {
         .note = "Primary admin account",
     };
     try std.testing.expectEqualStrings("admin", user.username);
-    try std.testing.expectEqualStrings("hashed_password", user.password.?);
+    try std.testing.expectEqualStrings("hashed_password", user.password_hash.?);
     try std.testing.expect(user.isAdmin());
     try std.testing.expect(user.hasPortControl());
     try std.testing.expect(!user.ldap.?);

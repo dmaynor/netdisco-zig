@@ -164,7 +164,7 @@ test "MAC formatting through pipeline" {
 
     for (raw_macs) |raw| {
         var buf: [17]u8 = undefined;
-        const formatted = util.formatMacIeee(raw, &buf);
+        const formatted = try util.formatMacIeee(raw, &buf);
         try std.testing.expectEqual(@as(usize, 17), formatted.len);
 
         const oui = models.Node.extractOui(raw);
